@@ -2,6 +2,8 @@
 # Implements algorithm from Bruls, Huizing, van Wijk, "Squarified Treemaps"
 #   (but not using their pseudocode)
 
+import math
+
 
 # INTERNAL FUNCTIONS not meant to be used by the user
 
@@ -88,6 +90,13 @@ def worst_ratio(sizes, x, y, dx, dy):
     )
 
 
+def _validate_sizes_and_dimensions(sizes, dx, dy):
+    if not (math.isfinite(dx) and math.isfinite(dy)) or dx <= 0 or dy <= 0:
+        raise ValueError("dx and dy must be positive finite numbers")
+    if any(not math.isfinite(size) or size <= 0 for size in sizes):
+        raise ValueError("sizes must be positive finite numbers")
+
+
 # PUBLIC API
 
 
@@ -116,6 +125,7 @@ def squarify(sizes, x, y, dx, dy):
         treemap. The order corresponds to the input order.
     """
     sizes = list(map(float, sizes))
+    _validate_sizes_and_dimensions(sizes, dx, dy)
 
     if len(sizes) == 0:
         return []
@@ -167,11 +177,13 @@ def normalize_sizes(sizes, dx, dy):
     list[numeric]
         The normalized values.
     """
+    sizes = list(map(float, sizes))
+    _validate_sizes_and_dimensions(sizes, dx, dy)
+    if len(sizes) == 0:
+        return []
     total_size = sum(sizes)
     total_area = dx * dy
-    sizes = map(float, sizes)
-    sizes = map(lambda size: size * total_area / total_size, sizes)
-    return list(sizes)
+    return [size * total_area / total_size for size in sizes]
 
 
 def plot(
