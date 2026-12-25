@@ -1,3 +1,7 @@
+import math
+
+import pytest
+
 from squarify import normalize_sizes, squarify
 
 
@@ -47,3 +51,27 @@ def test_squarify():
         assert o["dy"] == e["dy"]
         assert o["x"] == e["x"]
         assert o["y"] == e["y"]
+
+
+@pytest.mark.parametrize("sizes", [[10, 0], [10, -5], [10, math.nan], [10, math.inf]])
+def test_squarify_rejects_non_positive_or_non_finite_sizes(sizes):
+    with pytest.raises(ValueError, match="sizes must be positive finite numbers"):
+        squarify(sizes, 0, 0, 100, 100)
+
+
+@pytest.mark.parametrize("sizes", [[0, 0], [10, -5], [10, math.nan], [10, math.inf]])
+def test_normalize_sizes_rejects_non_positive_or_non_finite_sizes(sizes):
+    with pytest.raises(ValueError, match="sizes must be positive finite numbers"):
+        normalize_sizes(sizes, 100, 100)
+
+
+@pytest.mark.parametrize("dx,dy", [(0, 100), (100, 0), (-100, 100), (math.inf, 100)])
+def test_rejects_non_positive_or_non_finite_dimensions(dx, dy):
+    with pytest.raises(ValueError, match="dx and dy must be positive finite numbers"):
+        normalize_sizes([10, 5], dx, dy)
+    with pytest.raises(ValueError, match="dx and dy must be positive finite numbers"):
+        squarify([10, 5], 0, 0, dx, dy)
+
+
+def test_normalize_sizes_empty():
+    assert normalize_sizes([], 100, 100) == []
